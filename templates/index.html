@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ticket Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Ticket Tracker</h1>
+
+        <!-- Add Ticket Form -->
+        <form method="POST" action="/add">
+            <label for="subject">Ticket ID <span style="font-weight:normal;">(6 digits)</span></label>
+            <input type="number" name="subject" inputmode="numeric" pattern="\d{6}" maxlength="6"
+                placeholder="6-digit Ticket ID" required min="100000" max="999999"
+                oninput="this.value = this.value.slice(0, 6)">
+
+            <label for="status">Status</label>
+            <select name="status">
+                <option>Emailed</option>
+                <option>Responded</option>
+                <option>Approved</option>
+                <option>Flagged</option>
+                <option>Escalated</option>
+                <option>Resolved</option>
+            </select>
+
+
+            <label for="notes">Notes</label>
+            <textarea name="notes" placeholder="Additional notes..."></textarea>
+
+            <button type="submit">Add Ticket</button>
+        </form>
+
+        <!-- Ticket List -->
+        {% for ticket in tickets %}
+        <div class="ticket">
+            <p class="created-at">Created: {{ ticket[4] }}</p>
+            <h3>#{{ ticket[1] }}</h3>
+            <p>Status: <strong>{{ ticket[2] }}</strong></p>
+            <p>{{ ticket[3] }}</p>
+
+            <div class="ticket-actions">
+                <div class="form-box">
+                    <form method="POST" action="/update/{{ ticket[0] }}">
+                        <select name="status">
+                            <option value="Emailed" {% if ticket[2] == 'Emailed' %}selected{% endif %}>Emailed</option>
+                            <option value="Responded" {% if ticket[2] == 'Responded' %}selected{% endif %}>Responded</option>
+                            <option value="Approved" {% if ticket[2] == 'Approved' %}selected{% endif %}>Approved</option>
+                            <option value="Flagged" {% if ticket[2] == 'Flagged' %}selected{% endif %}>Flagged</option>
+                            <option value="Escalated" {% if ticket[2] == 'Escalated' %}selected{% endif %}>Escalated</option>
+                            <option value="Resolved" {% if ticket[2] == 'Resolved' %}selected{% endif %}>Resolved</option>
+                        </select>
+
+                        <button type="submit">Update</button>
+                    </form>
+
+                    <form method="POST" action="/delete/{{ ticket[0] }}">
+                        <button type="submit">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
